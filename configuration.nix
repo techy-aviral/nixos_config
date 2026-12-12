@@ -1,3 +1,4 @@
+
 { config, pkgs, inputs, ... }:
 
 {
@@ -10,9 +11,11 @@
   # ============================================================================
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
+
     loader = {
       systemd-boot.enable = false;
       efi.canTouchEfiVariables = true;
+
       grub = {
         enable = true;
         device = "nodev";
@@ -35,6 +38,7 @@
       experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
     };
+
     gc = {
       automatic = true;
       dates = "weekly";
@@ -47,24 +51,28 @@
   # ============================================================================
   time.timeZone = "Asia/Kolkata";
 
-i18n = {
-  defaultLocale = "en_US.UTF-8";
-  supportedLocales = [
-    "en_US.UTF-8/UTF-8"
-    "en_IN/UTF-8"
-  ];
-  extraLocaleSettings = {
-    LC_ADDRESS        = "en_IN";
-    LC_IDENTIFICATION = "en_IN";
-    LC_MEASUREMENT    = "en_IN";
-    LC_MONETARY       = "en_IN";
-    LC_NAME           = "en_IN";
-    LC_NUMERIC        = "en_IN";
-    LC_PAPER          = "en_IN";
-    LC_TELEPHONE      = "en_IN";
-    LC_TIME           = "en_IN";
+  time.hardwareClockInLocalTime = true;
+  i18n = {
+    defaultLocale = "en_US.UTF-8";
+
+    supportedLocales = [
+      "en_US.UTF-8/UTF-8"
+      "en_IN/UTF-8"
+    ];
+
+    extraLocaleSettings = {
+      LC_ADDRESS = "en_IN";
+      LC_IDENTIFICATION = "en_IN";
+      LC_MEASUREMENT = "en_IN";
+      LC_MONETARY = "en_IN";
+      LC_NAME = "en_IN";
+      LC_NUMERIC = "en_IN";
+      LC_PAPER = "en_IN";
+      LC_TELEPHONE = "en_IN";
+      LC_TIME = "en_IN";
+    };
   };
-}; 
+
   # ============================================================================
   # Networking & Firewall (firewalld backend)
   # ============================================================================
@@ -72,9 +80,10 @@ i18n = {
     hostName = "nixos";
     networkmanager.enable = true;
     nftables.enable = true;
+
     firewall = {
       enable = true;
-      backend = "firewalld"; # Routes Steam & LocalSend openFirewall ports into firewalld
+      backend = "firewalld";
     };
   };
 
@@ -88,10 +97,12 @@ i18n = {
       enable = true;
       powerOnBoot = true;
     };
+
     graphics = {
       enable = true;
       enable32Bit = true;
     };
+
     nvidia = {
       modesetting.enable = true;
       powerManagement.enable = true;
@@ -106,6 +117,7 @@ i18n = {
     asusd.enable = true;
     upower.enable = true;
     power-profiles-daemon.enable = true;
+
     cardwired = {
       enable = true;
       settings = {
@@ -120,6 +132,7 @@ i18n = {
   # ============================================================================
   security.rtkit.enable = true;
   services.pulseaudio.enable = false;
+
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -128,20 +141,28 @@ i18n = {
   };
 
   # ============================================================================
-  # Desktop Environment, Display & Theming (Niri + Dux Shell)
+  # Desktop Environment, Display & Theming (Niri + Hyprland + MangoWc + Dux Shell)
   # ============================================================================
   services.xserver = {
     videoDrivers = [ "nvidia" ];
+
     xkb = {
       layout = "us";
       variant = "";
     };
+  };
+  programs.mango.enable = true;
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+    xwayland.enable = true;
   };
 
   programs.niri.enable = true;
 
   programs.dux-shell = {
     enable = true;
+
     systemd = {
       enable = true;
       restartIfChanged = true;
@@ -150,12 +171,14 @@ i18n = {
 
   xdg.portal = {
     enable = true;
+
     extraPortals = with pkgs; [
       xdg-desktop-portal-gtk
     ];
   };
 
   qt.enable = true;
+
   environment.variables = {
     QT_QPA_PLATFORMTHEME = "qt6ct";
   };
@@ -172,7 +195,15 @@ i18n = {
   # ============================================================================
   security.polkit.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
+  virtualisation.podman = {
+    enable = true;
 
+    # Enable Docker-compatible API
+    dockerCompat = true;
+
+    # Create /etc/containers/registries.conf
+    defaultNetwork.settings.dns_enabled = true;
+  };
   services = {
     gvfs.enable = true;
     udisks2.enable = true;
@@ -190,12 +221,15 @@ i18n = {
       dedicatedServer.openFirewall = true;
       gamescopeSession.enable = true;
     };
+
     gamemode.enable = true;
     nix-ld.enable = true;
+
     localsend = {
       enable = true;
-      openFirewall = true; # Opens TCP/UDP port 53317
+      openFirewall = true;
     };
+
     zsh = {
       enable = true;
       enableCompletion = true;
@@ -233,8 +267,8 @@ i18n = {
     polkit_gnome
     seahorse
     xwayland-satellite
-    firewalld     # Provides firewall-cmd CLI
-    firewalld-gui # Provides firewall-config GUI
+    firewalld
+    firewalld-gui
 
     # Desktop & Theming
     adw-gtk3
@@ -266,6 +300,7 @@ i18n = {
       name = "vlc";
       paths = [ vlc ];
       buildInputs = [ makeWrapper ];
+
       postBuild = ''
         wrapProgram $out/bin/vlc \
           --unset QT_QPA_PLATFORMTHEME \
@@ -283,10 +318,16 @@ i18n = {
     isNormalUser = true;
     description = "Aviral Kumar";
     shell = pkgs.zsh;
-    extraGroups = [ "networkmanager" "wheel" "video" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "video"
+      "podman"
+    ];
     packages = with pkgs; [];
   };
 
   # Do not change this value after initial installation
   system.stateVersion = "26.05";
 }
+
