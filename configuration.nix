@@ -1,4 +1,3 @@
-
 { config, pkgs, inputs, ... }:
 
 {
@@ -37,6 +36,8 @@
     settings = {
       experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
+      extra-substituters = [ "https://nix-cache.duxlabs.dev" ];
+      extra-trusted-public-keys = [ "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0=" ];
     };
 
     gc = {
@@ -151,6 +152,7 @@
       variant = "";
     };
   };
+
   programs.mango.enable = true;
   programs.hyprland = {
     enable = true;
@@ -160,7 +162,7 @@
 
   programs.niri.enable = true;
 
-  programs.dux-shell = {
+  programs.dank-material-shell = {
     enable = true;
 
     systemd = {
@@ -195,6 +197,7 @@
   # ============================================================================
   security.polkit.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
+
   virtualisation.podman = {
     enable = true;
 
@@ -204,12 +207,19 @@
     # Create /etc/containers/registries.conf
     defaultNetwork.settings.dns_enabled = true;
   };
+
   services = {
     gvfs.enable = true;
     udisks2.enable = true;
     gnome.gnome-keyring.enable = true;
     flatpak.enable = true;
   };
+
+  virtualisation.virtualbox.host.enable = true;
+  users.extraGroups.vboxusers.members = [ "aviral" ];
+  virtualisation.virtualbox.host.enableExtensionPack = true;
+  virtualisation.libvirtd.enable = true;
+  programs.virt-manager.enable = true;
 
   # ============================================================================
   # Gaming & Applications
@@ -228,8 +238,16 @@
     localsend = {
       enable = true;
       openFirewall = true;
+      package = pkgs.symlinkJoin {
+        name = "localsend";
+        paths = [ pkgs.localsend ];
+        buildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/localsend_app \
+            --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.zlib ]}
+        '';
+      };
     };
-
     zsh = {
       enable = true;
       enableCompletion = true;
@@ -323,6 +341,7 @@
       "wheel"
       "video"
       "podman"
+      "libvirtd"
     ];
     packages = with pkgs; [];
   };
@@ -330,4 +349,3 @@
   # Do not change this value after initial installation
   system.stateVersion = "26.05";
 }
-
